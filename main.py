@@ -17,6 +17,16 @@ init_session()
 conn = connect_database()
 create_user_table(conn)
 
+try:
+    admin_password = st.secrets["ADMIN_PASSWORD"]
+except Exception:          # no secrets file, or no such key
+    admin_password = None
+
+if admin_password and get_user(conn, "admin") is None:
+    ok, message = register_user(conn, "admin", admin_password)
+    if ok:
+        update_role(conn, "admin", "admin")
+
 st.title("CST1510 Data App")
 
 if st.session_state["logged_in"]:
