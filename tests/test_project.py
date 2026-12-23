@@ -6,6 +6,7 @@ Run them from the CST1510_CW2 folder:  python -m pytest
 
 import pandas as pd
 
+import sqlite3
 from app_model.ai import ask_ai, build_data_summary
 from app_model.db import connect_database
 from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
