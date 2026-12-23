@@ -1,12 +1,11 @@
 [theme]
-base = "light"
-primaryColor = "#0F6FDE"
-backgroundColor = "#F4F7FB"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#14213D"
-borderColor = "#D5DEEC"
-font = "serif"
-baseRadius = "small"
+base = "dark"
+primaryColor = "#2DD4BF"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#111111"
+textColor = "#F5F5F5"
+borderColor = "#2A2A2A"
+baseRadius = "medium"
 showWidgetBorder = true
 
 [client]
