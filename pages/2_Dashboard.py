@@ -7,6 +7,7 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.records import get_all_records
 from app_model.session import require_login
+from app_model.stats import CovidStats
 
 st.set_page_config(page_title="Dashboard", layout="wide")
 require_login()
@@ -51,3 +52,8 @@ right.bar_chart(df.groupby(category)[value].mean())
 
 st.subheader(f"Every row: {value}")
 st.line_chart(df[value].reset_index(drop=True))
+
+stats = CovidStats(df)
+st.subheader("Death rates")
+st.metric("Overall death rate (%)", stats.death_rate())
+st.dataframe(stats.worst_death_rates(), hide_index=True)
