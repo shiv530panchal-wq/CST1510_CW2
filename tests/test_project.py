@@ -22,7 +22,7 @@ def make_db(tmp_path):
 
 def make_records(tmp_path):
     conn = make_db(tmp_path)
-    pd.DataFrame({"name": ["a", "b"], "score": [1.0, 2.0]}).to_sql("records", conn, index=False)
+    pd.DataFrame({"name": ["a", "b"], "score": [1.0, 2.0]}).to_sql("records", conn, index=False, if_exists="replace")
     return conn
 
 
