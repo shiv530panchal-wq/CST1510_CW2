@@ -30,31 +30,41 @@ if admin_password and get_user(conn, "admin") is None:
 
 
 def home():
-    """What a logged-in user sees first."""
-    st.title("🌍 COVID-19 Country Tracker")
-    st.caption(f"Welcome, {st.session_state['username']}.")
-
+    """Compare two countries side by side."""
     df = get_all_records(conn)
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Countries", len(df), border=True)
-    c2.metric("Total cases", f"{df['cases'].sum():,.0f}", border=True)
-    c3.metric("Total deaths", f"{df['deaths'].sum():,.0f}", border=True)
+    names = sorted(df["country"].unique())
 
-    st.subheader("Top 5 countries by cases")
-    st.bar_chart(df.nlargest(5, "cases"), x="country", y="cases",
-                 horizontal=True, sort="-cases")
+    st.title("Compare countries")
+    st.caption(f"Signed in as {st.session_state['username']} · {len(df)} countries available")
 
-    if st.button("Log out", icon=":material/logout:"):
+    for column, label, start in zip(st.columns(2), ["First country", "Second country"], ["India", "USA"]):
+        with column.container(border=True):
+            index = names.index(start) if start in names else 0
+            country = st.selectbox(label, names, index=index)
+            row = df[df["country"] == country].iloc[0]
+            st.header(country)
+            st.caption(row["continent"])
+            st.metric("Cases", f"{row['cases']:,.0f}")
+            st.metric("Deaths", f"{row['deaths']:,.0f}")
+            rate = row["deaths"] / row["cases"] * 100 if row["cases"] else 0
+            st.metric("Death rate", f"{rate:.2f}%")
+
+    with st.expander("World totals"):
+        st.write(f"**{df['cases'].sum():,.0f}** cases and **{df['deaths'].sum():,.0f}** deaths recorded.")
+
+    if st.sidebar.button("Log out", icon=":material/logout:", width="stretch"):
         log_out()
         st.rerun()
 
 
 def login():
     """The log in and register screen."""
-    _, middle, _ = st.columns([1, 2, 1])          # keeps the form in the centre
-    with middle:
+    about, form = st.columns([3, 2], gap="large")
+    with about:
         st.title("🌍 COVID-19 Tracker")
-        st.caption("Log in or register to explore the data.")
+        st.subheader("Country figures, side by side.")
+        st.markdown("- Compare any two countries\n- Explore charts and death rates\n- Ask questions about the data")
+    with form.container(border=True):
         login_tab, register_tab = st.tabs(["Log in", "Register"])
 
         with login_tab:
@@ -89,7 +99,7 @@ def login():
 
 if st.session_state["logged_in"]:
     pages = [
-        st.Page(home, title="Home", icon=":material/home:", default=True),
+        st.Page(home, title="Compare", icon=":material/compare_arrows:", default=True),
         st.Page("pages/1_Data.py", title="Data", icon=":material/table:"),
         st.Page("pages/2_Dashboard.py", title="Dashboard", icon=":material/bar_chart:"),
         st.Page("pages/4_Ask_Ai.py", title="Ask AI", icon=":material/chat:"),
@@ -99,5 +109,5 @@ if st.session_state["logged_in"]:
 else:
     pages = [st.Page(login, title="Log in")]
 
-st.navigation(pages, position="top").run()
+st.navigation(pages, position="sidebar").run()
 conn.close()
