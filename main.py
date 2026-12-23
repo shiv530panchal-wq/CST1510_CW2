@@ -27,7 +27,7 @@ if admin_password and get_user(conn, "admin") is None:
     if ok:
         update_role(conn, "admin", "admin")
 
-st.title("CST1510 Data App")
+st.title("Covid-19 Country Tracker")
 
 if st.session_state["logged_in"]:
     st.success(f"You are logged in as {st.session_state['username']}.")
