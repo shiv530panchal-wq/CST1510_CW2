@@ -30,27 +30,29 @@ if admin_password and get_user(conn, "admin") is None:
 
 
 def home():
-    """Compare two countries side by side."""
+    """Shortcuts to each page, with the key figures and charts."""
     df = get_all_records(conn)
-    names = sorted(df["country"].unique())
 
-    st.title("Compare countries")
-    st.caption(f"Signed in as {st.session_state['username']} · {len(df)} countries available")
+    st.title("🌍 COVID-19 Tracker")
+    st.caption(f"Welcome back, {st.session_state['username']}. Where to next?")
 
-    for column, label, start in zip(st.columns(2), ["First country", "Second country"], ["India", "USA"]):
+    tiles = [("pages/1_Data.py", "Data", ":material/table:", "Search and sort countries"),
+             ("pages/2_Dashboard.py", "Dashboard", ":material/bar_chart:", "Charts and death rates"),
+             ("pages/4_Ask_Ai.py", "Ask AI", ":material/chat:", "Questions about the data")]
+    for column, (path, label, icon, text) in zip(st.columns(3), tiles):
         with column.container(border=True):
-            index = names.index(start) if start in names else 0
-            country = st.selectbox(label, names, index=index)
-            row = df[df["country"] == country].iloc[0]
-            st.header(country)
-            st.caption(row["continent"])
-            st.metric("Cases", f"{row['cases']:,.0f}")
-            st.metric("Deaths", f"{row['deaths']:,.0f}")
-            rate = row["deaths"] / row["cases"] * 100 if row["cases"] else 0
-            st.metric("Death rate", f"{rate:.2f}%")
+            st.page_link(path, label=f"**{label}**", icon=icon)
+            st.caption(text)
 
-    with st.expander("World totals"):
-        st.write(f"**{df['cases'].sum():,.0f}** cases and **{df['deaths'].sum():,.0f}** deaths recorded.")
+    chart, totals = st.columns([3, 1])
+    with totals:
+        st.metric("Countries", len(df), border=True)
+        st.metric("Total cases", f"{df['cases'].sum() / 1e6:,.1f}M", border=True)
+        st.metric("Total deaths", f"{df['deaths'].sum() / 1e6:,.2f}M", border=True)
+    with chart.container(border=True):
+        cases_tab, deaths_tab = st.tabs(["Most cases", "Most deaths"])
+        for tab, value in ((cases_tab, "cases"), (deaths_tab, "deaths")):
+            tab.bar_chart(df.nlargest(7, value), x="country", y=value)
 
     if st.sidebar.button("Log out", icon=":material/logout:", width="stretch"):
         log_out()
@@ -62,8 +64,8 @@ def login():
     about, form = st.columns([3, 2], gap="large")
     with about:
         st.title("🌍 COVID-19 Tracker")
-        st.subheader("Country figures, side by side.")
-        st.markdown("- Compare any two countries\n- Explore charts and death rates\n- Ask questions about the data")
+        st.subheader("Country figures at a glance.")
+        st.markdown("- Search and sort every country\n- Explore charts and death rates\n- Ask questions about the data")
     with form.container(border=True):
         login_tab, register_tab = st.tabs(["Log in", "Register"])
 
@@ -99,7 +101,7 @@ def login():
 
 if st.session_state["logged_in"]:
     pages = [
-        st.Page(home, title="Compare", icon=":material/compare_arrows:", default=True),
+        st.Page(home, title="Home", icon=":material/home:", default=True),
         st.Page("pages/1_Data.py", title="Data", icon=":material/table:"),
         st.Page("pages/2_Dashboard.py", title="Dashboard", icon=":material/bar_chart:"),
         st.Page("pages/4_Ask_Ai.py", title="Ask AI", icon=":material/chat:"),
