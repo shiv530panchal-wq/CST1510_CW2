@@ -45,7 +45,8 @@ def tidy_data(df):
     """Rename, keep and clean the columns."""
     df = df.rename(columns=RENAME)
     # Extra cleaning for your own data can go here (the earthquake example in Step 5 shows two lines).
-    df = df[KEEP]
+    df = df[KEEP].copy() 
+    df["continent"] = df["continent"].replace("", "Other")
     df = df.dropna(subset=MUST_HAVE)
     return df
 
