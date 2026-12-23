@@ -8,9 +8,14 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_login
+from app_model.users import User
 
 st.set_page_config(page_title="Manage", layout="wide")
 require_login()
+user = User(st.session_state["username"], st.session_state["role"])
+if not user.is_admin():
+    st.warning("Only an admin can change the data.")
+    st.stop()
 
 st.title("Manage the data")
 conn = connect_database()

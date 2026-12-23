@@ -101,3 +101,13 @@ def migrate_users_file(conn, path):
                 add_user(conn, name, password_hash)
                 added += 1
     return added
+
+class User:
+    """The person who is logged in."""
+
+    def __init__(self, username, role="user"):
+        self.username = username
+        self.role = role
+
+    def is_admin(self):
+        return self.role == "admin"
