@@ -15,7 +15,7 @@ from app_model.users import get_user, login_user, register_user
 
 def make_db(tmp_path):
     """A fresh, empty database in a temporary folder for each test."""
-    conn = connect_database(tmp_path / "test.db")
+    conn = sqlite3.connect(tmp_path / "test.db")
     create_user_table(conn)
     return conn
 
