@@ -69,7 +69,12 @@ def login():
         st.markdown("<h1 style='text-align:center'>🌍</h1>"
                     "<h2 style='text-align:center'>COVID-19 Tracker</h2>",
                     unsafe_allow_html=True)          # fixed text only, never user input
-
+        st.markdown(
+            "Explore recorded COVID-19 cases and deaths for countries around the world. "
+            "Search and filter the figures, compare them in charts and see death rates. "
+            "You can also ask AI questions about the data. "
+            "Log in or create a free account to start."
+        )
         choice = st.segmented_control("Account", ["Log in", "Register"], default="Log in",
                                       label_visibility="collapsed", width="stretch")
 
