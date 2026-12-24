@@ -64,17 +64,20 @@ def home():
 
 def login():
     """A single centred card for logging in or registering."""
-    _, middle, _ = st.columns([1, 1.2, 1])
+    about, middle = st.columns([1.3, 1], gap="large", vertical_alignment="center")
+    with about:
+        st.title("Track COVID-19 around the world")
+        st.markdown(
+            "Explore recorded cases and deaths for countries worldwide.\n\n"
+            "📊 Compare countries in clear charts\n\n"
+            "🔎 Search and filter the data\n\n"
+            "💬 Ask AI questions about the figures"
+        )
     with middle.container(border=True):
         st.markdown("<h1 style='text-align:center'>🌍</h1>"
                     "<h2 style='text-align:center'>COVID-19 Tracker</h2>",
                     unsafe_allow_html=True)          # fixed text only, never user input
-        st.markdown(
-            "Explore recorded COVID-19 cases and deaths for countries around the world. "
-            "Search and filter the figures, compare them in charts and see death rates. "
-            "You can also ask AI questions about the data. "
-            "Log in or create a free account to start."
-        )
+
         choice = st.segmented_control("Account", ["Log in", "Register"], default="Log in",
                                       label_visibility="collapsed", width="stretch")
 
