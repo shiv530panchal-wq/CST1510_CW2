@@ -17,7 +17,8 @@ if not user.is_admin():
     st.warning("Only an admin can change the data.")
     st.stop()
 
-st.title("Manage the data")
+st.title(":material/edit: Manage")
+st.caption("Add, change or remove records.")
 conn = connect_database()
 
 df = get_all_records(conn)
@@ -28,40 +29,50 @@ if df.empty:
 columns = get_columns(conn)
 is_number = {c: pd.api.types.is_numeric_dtype(df[c]) for c in columns}
 
-add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a row"])
+add_tab, edit_tab, delete_tab = st.tabs([":material/add: Add", ":material/edit: Edit", ":material/delete: Delete"])
 
 with add_tab:
-    with st.form("add_form"):
+    with st.form("add_form", border=False):
         values = {}
         for column in columns:
             if is_number[column]:
-                values[column] = st.number_input(column, value=0.0)
+                values[column] = st.number_input(column.title(), min_value=0, step=1)
             else:
-                values[column] = st.text_input(column)
-        if st.form_submit_button("Add row"):
+                values[column] = st.text_input(column.title())
+        if st.form_submit_button("Add row", type="primary", width="stretch"):
             add_record(conn, values)
             st.success("Row added.")
 
+# show "India" in the lists instead of a row number
+names = dict(zip(df["row_id"], df["country"]))
+
+if "message" in st.session_state:
+    st.toast(st.session_state.pop("message"), icon=":material/check:")
+
 with edit_tab:
-    row_id = st.number_input("row_id (shown on the Data page)", min_value=1, step=1, key="edit_id")
-    column = st.selectbox("Column to change", columns, key="edit_col")
+    row_id = st.selectbox("Country to change", list(names), format_func=names.get, key="edit_id")
+    column = st.selectbox("What to change", columns, format_func=str.title, key="edit_col")
+    current = df.loc[df["row_id"] == row_id, column].iloc[0]
+    st.caption(f"Current value: {current}")
     if is_number[column]:
-        new_value = st.number_input("New value", value=0.0, key="edit_number")
+        new_value = st.number_input("New value", min_value=0, step=1, key="edit_number")
     else:
         new_value = st.text_input("New value", key="edit_text")
-    if st.button("Save change"):
+    if st.button("Save change", type="primary"):
         if update_record(conn, int(row_id), column, new_value):
-            st.success("Updated.")
+            st.session_state["message"] = "Saved"
+            st.rerun()          # reload so the new value shows
         else:
-            st.error("No row has that id.")
+            st.error("That country no longer exists.")
 
 with delete_tab:
-    delete_id = st.number_input("row_id of the row to delete", min_value=1, step=1, key="delete_id")
-    sure = st.checkbox("Yes, delete it for good")
-    if st.button("Delete row", disabled=not sure):
+    delete_id = st.selectbox("Country to delete", list(names), format_func=names.get, key="delete_id")
+    sure = st.checkbox(f"Yes, delete {names[delete_id]} for good")
+    if st.button("Delete", disabled=not sure):
         if delete_record(conn, int(delete_id)):
-            st.success("Deleted.")
+            st.session_state["message"] = "Deleted"
+            st.rerun()          # reload so the country leaves the lists
         else:
-            st.error("No row has that id.")
+            st.error("That country no longer exists.")
 
 conn.close()
