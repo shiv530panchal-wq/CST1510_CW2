@@ -52,7 +52,8 @@ def home():
     with chart.container(border=True):
         cases_tab, deaths_tab = st.tabs(["Most cases", "Most deaths"])
         for tab, value in ((cases_tab, "cases"), (deaths_tab, "deaths")):
-            tab.bar_chart(df.nlargest(7, value), x="country", y=value)
+            tab.bar_chart(df.nlargest(7, value), x="country", y=value,
+                          sort=f"-{value}", color="#2DD4BF")
 
     if st.sidebar.button("Log out", icon=":material/logout:", width="stretch"):
         log_out()
@@ -60,35 +61,23 @@ def home():
 
 
 def login():
-    """The log in and register screen."""
-    about, form = st.columns([3, 2], gap="large")
-    with about:
-        st.title("🌍 COVID-19 Tracker")
-        st.subheader("Country figures at a glance.")
-        st.markdown("- Search and sort every country\n- Explore charts and death rates\n- Ask questions about the data")
-    with form.container(border=True):
-        login_tab, register_tab = st.tabs(["Log in", "Register"])
+    """A single centred card for logging in or registering."""
+    _, middle, _ = st.columns([1, 1.2, 1])
+    with middle.container(border=True):
+        st.markdown("<h1 style='text-align:center'>🌍</h1>"
+                    "<h2 style='text-align:center'>COVID-19 Tracker</h2>",
+                    unsafe_allow_html=True)          # fixed text only, never user input
 
-        with login_tab:
-            with st.form("login_form"):
-                username = st.text_input("Username")
-                password = st.text_input("Password", type="password")
-                submitted = st.form_submit_button("Log in")
-            if submitted:
-                ok, message = login_user(conn, username, password)
-                if ok:
-                    user = get_user(conn, username.strip())
-                    log_in(user[1], user[3])          # the username and role stored in the database
-                    st.rerun()
-                else:
-                    st.error(message)
+        choice = st.segmented_control("Account", ["Log in", "Register"], default="Log in",
+                                      label_visibility="collapsed", width="stretch")
 
-        with register_tab:
-            with st.form("register_form"):
-                new_name = st.text_input("Choose a username")
-                new_password = st.text_input("Choose a password (8+ characters)", type="password")
-                confirm = st.text_input("Confirm password", type="password")
-                registered = st.form_submit_button("Register")
+        if choice == "Register":
+            with st.form("register_form", border=False):
+                new_name = st.text_input("Username", icon=":material/person:")
+                new_password = st.text_input("Password (8+ characters)", type="password",
+                                             icon=":material/lock:")
+                confirm = st.text_input("Confirm password", type="password", icon=":material/lock:")
+                registered = st.form_submit_button("Create account", type="primary", width="stretch")
             if registered:
                 if new_password != confirm:
                     st.error("The two passwords do not match.")
@@ -98,6 +87,20 @@ def login():
                         st.success(message)
                     else:
                         st.error(message)
+        else:
+            with st.form("login_form", border=False):
+                username = st.text_input("Username", icon=":material/person:")
+                password = st.text_input("Password", type="password", icon=":material/lock:")
+                submitted = st.form_submit_button("Log in", type="primary", width="stretch")
+            if submitted:
+                ok, message = login_user(conn, username, password)
+                if ok:
+                    user = get_user(conn, username.strip())
+                    log_in(user[1], user[3])          # the username and role stored in the database
+                    st.rerun()
+                else:
+                    st.error(message)
+
 
 if st.session_state["logged_in"]:
     pages = [
