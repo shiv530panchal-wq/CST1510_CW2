@@ -41,7 +41,8 @@ c3.metric("Total deaths", f"{df['deaths'].sum():,.0f}")
 c4.metric("Death rate", f"{stats.death_rate()}%")
 
 # charts: the user chooses the view and how many countries
-how_many = st.slider("Countries to show", 5, 25, 10)
+how_many = st.segmented_control("Countries to show", [5, 10, 20], default=10,
+                                format_func=lambda n: f"Top {n}") or 10
 top_tab, continent_tab = st.tabs(["Top countries", "By continent"])
 with top_tab:
     st.bar_chart(df.nlargest(how_many, measure), x="country", y=measure,
