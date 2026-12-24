@@ -38,7 +38,8 @@ def home():
 
     measure = st.segmented_control("Show me", ["cases", "deaths"], default="cases",
                                    format_func=str.title) or "cases"
-    how_many = st.slider("Number of countries", 5, 30, 10)
+    how_many = st.segmented_control("Countries to show", [5, 10, 20], default=10,
+                                    format_func=lambda n: f"Top {n}") or 10
 
     total, count = st.columns(2)
     total.metric(f"World {measure}", f"{df[measure].sum():,.0f}")
