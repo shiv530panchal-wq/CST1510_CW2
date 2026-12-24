@@ -30,30 +30,31 @@ if admin_password and get_user(conn, "admin") is None:
 
 
 def home():
-    """Shortcuts to each page, with the key figures and charts."""
+    """The user chooses what the chart shows, then looks up any country."""
     df = get_all_records(conn)
 
     st.title("🌍 COVID-19 Tracker")
-    st.caption(f"Welcome back, {st.session_state['username']}. Where to next?")
+    st.caption(f"Welcome back, {st.session_state['username']}.")
 
-    tiles = [("pages/1_Data.py", "Data", ":material/table:", "Search and sort countries"),
-             ("pages/2_Dashboard.py", "Dashboard", ":material/bar_chart:", "Charts and death rates"),
-             ("pages/4_Ask_Ai.py", "Ask AI", ":material/chat:", "Questions about the data")]
-    for column, (path, label, icon, text) in zip(st.columns(3), tiles):
-        with column.container(border=True):
-            st.page_link(path, label=f"**{label}**", icon=icon)
-            st.caption(text)
+    measure = st.segmented_control("Show me", ["cases", "deaths"], default="cases",
+                                   format_func=str.title) or "cases"
+    how_many = st.slider("Number of countries", 5, 30, 10)
 
-    chart, totals = st.columns([3, 1])
-    with totals:
-        st.metric("Countries", len(df), border=True)
-        st.metric("Total cases", f"{df['cases'].sum() / 1e6:,.1f}M", border=True)
-        st.metric("Total deaths", f"{df['deaths'].sum() / 1e6:,.2f}M", border=True)
-    with chart.container(border=True):
-        cases_tab, deaths_tab = st.tabs(["Most cases", "Most deaths"])
-        for tab, value in ((cases_tab, "cases"), (deaths_tab, "deaths")):
-            tab.bar_chart(df.nlargest(7, value), x="country", y=value,
-                          sort=f"-{value}", color="#2DD4BF")
+    total, count = st.columns(2)
+    total.metric(f"World {measure}", f"{df[measure].sum():,.0f}")
+    count.metric("Countries", len(df))
+
+    st.bar_chart(df.nlargest(how_many, measure), x="country", y=measure,
+                 sort=f"-{measure}", color="#2DD4BF")
+
+    country = st.selectbox("Look up a country", sorted(df["country"].unique()),
+                           index=None, placeholder="Start typing a name")
+    if country:
+        row = df[df["country"] == country].iloc[0]
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Cases", f"{row['cases']:,.0f}")
+        c2.metric("Deaths", f"{row['deaths']:,.0f}")
+        c3.metric("Continent", row["continent"])
 
     if st.sidebar.button("Log out", icon=":material/logout:", width="stretch"):
         log_out()
